@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: shiyangji
+    runtime: node
+    plan: free
+    region: singapore
+    buildCommand: npm install --omit=dev --no-audit --no-fund && node scripts/fetch-dist.mjs
+    startCommand: npm start
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: 22.11.0
+      - key: COZE_API_BASE
+        value: https://api.coze.cn
+      - key: COZE_BOT_ID
+        sync: false
+      - key: COZE_API_TOKEN
+        sync: false
+      - key: ADMIN_KEY
+        generateValue: true

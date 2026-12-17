@@ -1,0 +1,7 @@
+node_modules/
+logs/
+data/config.json
+.env
+*.log
+dist/
+site-download.zip

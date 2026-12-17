@@ -1,0 +1,16 @@
+{
+  "name": "shiyangji",
+  "private": true,
+  "type": "module",
+  "version": "0.5.0",
+  "description": "食养记 · 会聊天的减脂食养管家（在线版）",
+  "scripts": {
+    "start": "node server/index.js"
+  },
+  "dependencies": {
+    "adm-zip": "^0.6.1",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "qrcode": "^1.5.4"
+  }
+}
