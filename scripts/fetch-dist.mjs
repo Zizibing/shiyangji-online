@@ -6,11 +6,39 @@ import AdmZip from 'adm-zip'
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const dist = path.join(root, 'dist')
 const zipFile = path.join(root, 'site-download.zip')
-const url = process.env.SITE_ZIP_URL || 'https://zizibing.github.io/site.zip'
+const candidates = [
+  process.env.SITE_ZIP_URL,
+  'https://aka.doubaocdn.com/s/Qxw3caZrLm',
+  'https://zizibing.github.io/site.zip',
+].filter(Boolean)
 
-const res = await fetch(url, { redirect: 'follow' })
-if (!res.ok) throw new Error(`下载前端包失败：HTTP ${res.status}`)
-fs.writeFileSync(zipFile, Buffer.from(await res.arrayBuffer()))
+let downloaded = false
+let lastError = 'unknown'
+for (const url of candidates) {
+  try {
+    const res = await fetch(url, { redirect: 'follow' })
+    if (!res.ok) {
+      lastError = `HTTP ${res.status} from ${url}`
+      console.error('skip zip source:', lastError)
+      continue
+    }
+    const buf = Buffer.from(await res.arrayBuffer())
+    if (buf.length < 1000) {
+      lastError = `invalid small zip (${buf.length} bytes) from ${url}`
+      console.error('skip zip source:', lastError)
+      continue
+    }
+    fs.writeFileSync(zipFile, buf)
+    downloaded = true
+    console.log('downloaded frontend zip from:', url, buf.length, 'bytes')
+    break
+  } catch (err) {
+    lastError = String(err)
+    console.error('zip source failed:', url, lastError)
+  }
+}
+
+if (!downloaded) throw new Error(`下载前端包失败：${lastError}`)
 
 fs.rmSync(dist, { recursive: true, force: true })
 fs.mkdirSync(dist, { recursive: true })
